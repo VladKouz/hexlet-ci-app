@@ -17,6 +17,7 @@ pkl = "0.32.1"
 pnpm = "12"
 rumdl = "latest"
 typos = "latest"
+python = "3.14"
 
 [tasks.setup]
 description = "Поставить зависимости"
@@ -46,3 +47,6 @@ run = "hk check --all"
 [tasks.fix]
 description = "Применить автоисправления"
 run = "hk fix --all"
+
+[tasks.serve-demo]
+run = "node demo-server.js"
