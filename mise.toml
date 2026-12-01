@@ -4,9 +4,9 @@
 [tools]
 betterleaks = "latest"
 "github:agent-sh/agnix" = "latest"
-#"github:jdx/hk" = "2"
-"cargo:hk" = "2"
-#hk = "2"
+"github:jdx/hk" = "2"
+#"cargo:hk" = "2"
+hk = "2"
 jactionlint = "latest"
 lychee = "latest"
 node = "26"
