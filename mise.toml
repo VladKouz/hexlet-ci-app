@@ -49,4 +49,4 @@ description = "Применить автоисправления"
 run = "hk fix --all"
 
 [tasks.serve-demo]
-run = "node demo-server.js"
+run = "python demo-server.py"
