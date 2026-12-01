@@ -15,7 +15,7 @@ jobs:
       - uses: jdx/mise-action@v5.4.0
       - run: mise run setup
       - run: mise run lint
-
+#      - run: exit 1
   test:
     runs-on: ubuntu-26.04
     steps:
@@ -23,13 +23,12 @@ jobs:
       - uses: jdx/mise-action@v5.4.0
       - run: mise run setup
       - run: mise run test
-      
-verify:
-  name: CI result
-  needs: [lint, test]
-  runs-on: ubuntu-26.04
-  steps:
-    - run: echo "All checks passed"
+  verify:
+    name: CI result
+    needs: [lint, test]
+    runs-on: ubuntu-26.04
+    steps:
+     - run: echo "All checks passed"
 # name: Node CI
 
 # on:
