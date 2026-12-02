@@ -19,6 +19,13 @@ jobs:
         run: printf '%s\n' "$CHECK_LABEL"
       - name: Show workflow value again
         run: printf '%s\n' "$CHECK_LABEL"
+      - name: Check training secret
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          TRAINING_SECRET: ${{ secrets.TRAINING_SECRET }}
+        run: |
+          test -n "$TRAINING_SECRET"
+          echo 'Training secret is available'
 
 # name: Node CI
 
