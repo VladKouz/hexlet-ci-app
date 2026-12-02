@@ -2,36 +2,39 @@ name: CI
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
-env:
-  CHECK_LABEL: training
 jobs:
-  inspect:
+  test:
     runs-on: ubuntu-26.04
-    env:
-      DEBUG: "1"
+    outputs:
+      report-name: ${{ steps.report-meta.outputs.name }}
     steps:
-      - name: Show workflow values
-        run: |
-          printf '%s\n' "$CHECK_LABEL"
-          printf '%s\n' "$GITHUB_WORKFLOW"
-          printf '%s\n' "$DEBUG"
-      - name: Show step value
-        env:
-          CHECK_LABEL: local-step
-        run: printf '%s\n' "$CHECK_LABEL"
-      - name: Show workflow value again
-        run: printf '%s\n' "$CHECK_LABEL"
-      - name: Check training secret
-        if: ${{ github.event_name == 'workflow_dispatch' }}
-        env:
-          TRAINING_SECRET: ${{ secrets.TRAINING_SECRET }}
-        run: |
-          test -n "$TRAINING_SECRET"
-          echo 'Training secret is available'
-      - name: Read repository information
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh api "repos/$GITHUB_REPOSITORY" --jq .full_name
+      - name: Define report name
+        id: report-meta
+        run: echo 'name=test-report' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: mise run setup
+      - name: Test
+        run: mise run test
+      - name: Save test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.report-meta.outputs.name }}
+          path: reports/test-results.xml
+          retention-days: 7
+          if-no-files-found: error
+  inspect-report:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.test.outputs.report-name }}
+          path: received-report
+      - name: Check downloaded report
+        run: test -s received-report/test-results.xml
 
 # name: Node CI
 
